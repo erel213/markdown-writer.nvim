@@ -15,9 +15,7 @@ set cpo&vim
 lua require('markdown-writer').setup()
 
 " Commands
-command! MarkdownPreview lua require('markdown-writer.preview').start()
-command! MarkdownPreviewStop lua require('markdown-writer.preview').stop()
-command! MarkdownPreviewToggle lua require('markdown-writer.preview').toggle()
+" No preview commands - preview functionality removed
 
 " Plug mappings for user customization
 nnoremap <silent> <Plug>MarkdownBold :lua require('markdown-writer.formatting').bold()<CR>
@@ -49,7 +47,6 @@ nnoremap <silent> <Plug>MarkdownAlertTip :lua require('markdown-writer.formattin
 nnoremap <silent> <Plug>MarkdownAlertImportant :lua require('markdown-writer.formatting').alert('IMPORTANT')<CR>
 nnoremap <silent> <Plug>MarkdownAlertWarning :lua require('markdown-writer.formatting').alert('WARNING')<CR>
 nnoremap <silent> <Plug>MarkdownAlertCaution :lua require('markdown-writer.formatting').alert('CAUTION')<CR>
-nnoremap <silent> <Plug>MarkdownPreview :lua require('markdown-writer.preview').toggle()<CR>
 
 " Restore user's cpoptions
 let &cpo = s:save_cpo

@@ -3,7 +3,7 @@
                     MARKDOWN WRITER NVIM
                     
 A comprehensive Neovim plugin for writing GitHub-flavored markdown with
-keyboard shortcuts and live browser preview.
+keyboard shortcuts and intelligent formatting.
 
 ==============================================================================
 CONTENTS                                              *markdown-writer-contents*
@@ -11,11 +11,9 @@ CONTENTS                                              *markdown-writer-contents*
     1. Introduction ...................... |markdown-writer-introduction|
     2. Installation ...................... |markdown-writer-installation|
     3. Configuration ..................... |markdown-writer-configuration|
-    4. Commands .......................... |markdown-writer-commands|
-    5. Keymaps ........................... |markdown-writer-keymaps|
-    6. Preview ........................... |markdown-writer-preview|
-    7. Functions ......................... |markdown-writer-functions|
-    8. License ........................... |markdown-writer-license|
+    4. Keymaps ........................... |markdown-writer-keymaps|
+    5. Functions ......................... |markdown-writer-functions|
+    6. License ........................... |markdown-writer-license|
 
 ==============================================================================
 1. INTRODUCTION                                   *markdown-writer-introduction*
@@ -24,10 +22,10 @@ markdown-writer.nvim is a feature-rich plugin designed specifically for
 writing GitHub-flavored markdown in Neovim. It provides:
 
 • Comprehensive keyboard shortcuts for all GitHub markdown syntax
-• Live browser preview with GitHub styling
 • Support for GitHub-specific features (alerts, task lists, tables, etc.)
 • Smart list continuation and auto-indentation
 • Customizable configuration and keymaps
+• Zero external dependencies
 
 ==============================================================================
 2. INSTALLATION                                   *markdown-writer-installation*
@@ -55,20 +53,6 @@ Default configuration: >
         -- Keymap settings
         setup_keymaps = true,
         keymap_prefix = '<leader>m',
-        
-        -- Preview settings
-        preview = {
-            port = 8080,
-            browser = 'default',
-            auto_start = false,
-            auto_close = true,
-            sync_scroll = true,
-            theme = 'github',
-            math = true,
-            mermaid = true,
-            refresh_slow = 256,
-            refresh_fast = 50,
-        },
         
         -- Formatting settings
         formatting = {
@@ -103,28 +87,9 @@ Configuration options:
 *g:markdown_writer_keymap_prefix*  
     Prefix for all plugin keymaps. Default: '<leader>m'
 
-*g:markdown_writer_preview*
-    Table of preview-related settings:
-    • port: Port for preview server (default: 8080)
-    • browser: Browser to use ('default', 'chrome', 'firefox', 'safari')
-    • theme: Theme for preview ('github', 'github-dark')
-    • math: Enable KaTeX math rendering (default: true)
-    • mermaid: Enable Mermaid diagrams (default: true)
 
 ==============================================================================
-4. COMMANDS                                           *markdown-writer-commands*
-
-*:MarkdownPreview*
-    Start the live preview server and open in browser
-
-*:MarkdownPreviewStop*
-    Stop the preview server
-
-*:MarkdownPreviewToggle*
-    Toggle the preview server on/off
-
-==============================================================================
-5. KEYMAPS                                             *markdown-writer-keymaps*
+4. KEYMAPS                                             *markdown-writer-keymaps*
 
 Default keymaps (with <leader>m prefix):
 
@@ -173,7 +138,6 @@ GITHUB ALERTS ~
 OTHER ~
     {prefix}fn    Insert footnote reference
     {prefix}<CR>  Insert line break (two spaces + newline)
-    {prefix}p     Toggle preview
 
 BUFFER-SPECIFIC KEYMAPS ~
 When editing markdown files, these additional keymaps are available:
@@ -183,28 +147,7 @@ When editing markdown files, these additional keymaps are available:
     <CR>          Smart list continuation (in insert mode)
 
 ==============================================================================
-6. PREVIEW                                             *markdown-writer-preview*
-
-The preview feature provides a live browser preview of your markdown content
-with GitHub styling. Features include:
-
-• Authentic GitHub CSS styling
-• Support for GitHub-specific features (alerts, task lists, etc.)
-• Math rendering with KaTeX
-• Mermaid diagram support
-• Auto-refresh on file changes
-• Dark/light theme support
-
-To start preview: >
-    :MarkdownPreview
-    " or
-    <leader>mp
-
-The preview server runs on localhost and automatically opens your default
-browser. The preview updates automatically as you edit the file.
-
-==============================================================================
-7. FUNCTIONS                                         *markdown-writer-functions*
+5. FUNCTIONS                                         *markdown-writer-functions*
 
 The plugin exposes several Lua functions that can be called directly:
 
@@ -242,14 +185,9 @@ Alert Functions ~
     require('markdown-writer.formatting').alert('WARNING')
     require('markdown-writer.formatting').alert('CAUTION')
 
-Preview Functions ~
-    require('markdown-writer.preview').start()
-    require('markdown-writer.preview').stop()
-    require('markdown-writer.preview').toggle()
-    require('markdown-writer.preview').is_running()
 
 ==============================================================================
-8. LICENSE                                             *markdown-writer-license*
+6. LICENSE                                             *markdown-writer-license*
 
 MIT License
 
