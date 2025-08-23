@@ -236,19 +236,14 @@ require('markdown-writer.formatting').bold()
 -- Insert a table
 require('markdown-writer.formatting').table()
 
--- Toggle preview
-require('markdown-writer.preview').toggle()
+-- Insert a horizontal rule
+require('markdown-writer.formatting').horizontal_rule()
 ```
 
 ### Custom Configuration Example
 ```lua
 require('markdown-writer').setup({
     keymap_prefix = '<localleader>',
-    preview = {
-        port = 9000,
-        theme = 'github-dark',
-        browser = 'firefox',
-    },
     formatting = {
         list_marker = '*',
         strong_marker = '__',
@@ -264,20 +259,15 @@ require('markdown-writer').setup({
 
 ## Troubleshooting
 
-### Preview Not Working
-1. Check if port is available: `netstat -an | grep 8080`
-2. Try a different port in configuration
-3. Ensure firewall allows local connections
-
 ### Keymaps Not Working  
 1. Check if leader key is set: `:let mapleader`
 2. Verify plugin is loaded: `:lua print(require('markdown-writer'))`
 3. Check for key conflicts: `:map <leader>m`
 
 ### Performance Issues
-1. Disable preview auto-refresh: `preview.auto_start = false`
-2. Increase refresh intervals in configuration
-3. Check for conflicting plugins
+1. Check for conflicting plugins
+2. Disable unused GitHub features in configuration
+3. Report issues if you experience slowdowns
 
 ## Contributing
 

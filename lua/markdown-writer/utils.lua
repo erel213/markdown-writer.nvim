@@ -101,20 +101,8 @@ function M.escape_pattern(text)
   return text:gsub('[%(%)%.%%%+%-%*%?%[%]%^%$]', '%%%1')
 end
 
-function M.is_markdown_file(buf)
-  buf = buf or 0
-  -- Use vim.schedule to safely access buffer options from async context
-  local ok, ft = pcall(function()
-    return vim.api.nvim_buf_get_option(buf, 'filetype')
-  end)
-  
-  if not ok then
-    -- Fallback to file extension if we can't get filetype
-    local filename = vim.api.nvim_buf_get_name(buf)
-    local ext = filename:match('%.([^%.]+)$')
-    return ext == 'md' or ext == 'markdown'
-  end
-  
+function M.is_markdown_file()
+  local ft = vim.bo.filetype
   return ft == 'markdown' or ft == 'md'
 end
 
@@ -122,57 +110,5 @@ function M.get_file_extension()
   return vim.fn.expand('%:e')
 end
 
-function M.open_url(url)
-  local cmd
-  if vim.fn.has('mac') == 1 then
-    cmd = 'open'
-  elseif vim.fn.has('unix') == 1 then
-    cmd = 'xdg-open'
-  elseif vim.fn.has('win32') == 1 then
-    cmd = 'start'
-  else
-    vim.notify('Cannot determine how to open URL on this system', vim.log.levels.ERROR)
-    return
-  end
-  
-  vim.fn.jobstart({cmd, url}, {detach = true})
-end
-
-function M.get_available_port(start_port)
-  start_port = start_port or 8080
-  
-  for port = start_port, start_port + 100 do
-    local handle = vim.loop.new_tcp()
-    local success = handle:bind('127.0.0.1', port)
-    handle:close()
-    
-    if success then
-      return port
-    end
-  end
-  
-  return nil
-end
-
-function M.debounce(func, delay)
-  local timer = nil
-  return function(...)
-    if timer then
-      timer:stop()
-      timer:close()
-    end
-    
-    local args = {...}
-    timer = vim.loop.new_timer()
-    timer:start(delay, 0, function()
-      timer:stop()
-      timer:close()
-      timer = nil
-      vim.schedule(function()
-        func(unpack(args))
-      end)
-    end)
-  end
-end
 
 return M

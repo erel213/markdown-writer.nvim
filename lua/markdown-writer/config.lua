@@ -5,20 +5,6 @@ local default_config = {
   setup_keymaps = true,
   keymap_prefix = '<leader>m',
   
-  -- Preview settings
-  preview = {
-    port = 8080,
-    browser = 'default', -- 'default', 'chrome', 'firefox', 'safari', or custom command
-    auto_start = false,
-    auto_close = true,
-    sync_scroll = true,
-    theme = 'github', -- 'github', 'github-dark'
-    math = true, -- Enable KaTeX math rendering
-    mermaid = true, -- Enable Mermaid diagrams
-    refresh_slow = 256, -- Refresh interval in ms for slow connections
-    refresh_fast = 50,  -- Refresh interval in ms for fast connections
-  },
-  
   -- Formatting settings
   formatting = {
     list_marker = '-', -- '-', '*', or '+'
@@ -54,9 +40,6 @@ function M.get()
   return config
 end
 
-function M.get_preview()
-  return config.preview
-end
 
 function M.get_formatting()
   return config.formatting

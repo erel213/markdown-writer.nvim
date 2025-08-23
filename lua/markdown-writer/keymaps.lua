@@ -86,8 +86,6 @@ function M.setup()
     require('markdown-writer.formatting').line_break()
   end, { desc = 'Insert line break' })
   
-  -- Preview
-  vim.keymap.set('n', prefix .. 'p', '<Plug>MarkdownPreview', { desc = 'Toggle preview' })
 end
 
 function M.setup_buffer(buf)
@@ -226,7 +224,6 @@ function M.get_keymaps()
     -- Other
     { prefix .. 'fn', 'Insert footnote reference', {'n'} },
     { prefix .. '<CR>', 'Insert line break', {'n'} },
-    { prefix .. 'p', 'Toggle preview', {'n'} },
   }
 end
 
