@@ -6,6 +6,7 @@ local config = require('markdown-writer.config')
 local preview_server = nil
 local preview_timer = nil
 local preview_buffer = nil
+local preview_is_markdown = false
 
 -- GitHub CSS for authentic rendering
 local github_css = [[
@@ -214,11 +215,19 @@ local html_template = [[
 ]]
 
 local function get_markdown_content()
-  if not utils.is_markdown_file() then
+  if not preview_is_markdown then
     return "Not a markdown file"
   end
   
-  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  if not preview_buffer or not vim.api.nvim_buf_is_valid(preview_buffer) then
+    return "Buffer no longer valid"
+  end
+  
+  local ok, lines = pcall(vim.api.nvim_buf_get_lines, preview_buffer, 0, -1, false)
+  if not ok then
+    return "Error reading buffer content"
+  end
+  
   return table.concat(lines, '\n')
 end
 
@@ -292,7 +301,8 @@ function M.start()
     return
   end
   
-  if not utils.is_markdown_file() then
+  local current_buf = vim.api.nvim_get_current_buf()
+  if not utils.is_markdown_file(current_buf) then
     vim.notify('Not a markdown file', vim.log.levels.WARN)
     return
   end
@@ -306,7 +316,8 @@ function M.start()
   end
   
   preview_server = create_http_server(port)
-  preview_buffer = vim.api.nvim_get_current_buf()
+  preview_buffer = current_buf
+  preview_is_markdown = true
   
   if preview_server then
     local url = 'http://127.0.0.1:' .. port
@@ -340,6 +351,7 @@ function M.stop()
   end
   
   preview_buffer = nil
+  preview_is_markdown = false
 end
 
 function M.toggle()

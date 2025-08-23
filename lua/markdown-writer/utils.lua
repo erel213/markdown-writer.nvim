@@ -101,8 +101,20 @@ function M.escape_pattern(text)
   return text:gsub('[%(%)%.%%%+%-%*%?%[%]%^%$]', '%%%1')
 end
 
-function M.is_markdown_file()
-  local ft = vim.bo.filetype
+function M.is_markdown_file(buf)
+  buf = buf or 0
+  -- Use vim.schedule to safely access buffer options from async context
+  local ok, ft = pcall(function()
+    return vim.api.nvim_buf_get_option(buf, 'filetype')
+  end)
+  
+  if not ok then
+    -- Fallback to file extension if we can't get filetype
+    local filename = vim.api.nvim_buf_get_name(buf)
+    local ext = filename:match('%.([^%.]+)$')
+    return ext == 'md' or ext == 'markdown'
+  end
+  
   return ft == 'markdown' or ft == 'md'
 end
 
