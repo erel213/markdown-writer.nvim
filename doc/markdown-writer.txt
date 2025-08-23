@@ -1,0 +1,276 @@
+*markdown-writer.txt*   GitHub-flavored markdown writing plugin for Neovim
+
+                    MARKDOWN WRITER NVIM
+                    
+A comprehensive Neovim plugin for writing GitHub-flavored markdown with
+keyboard shortcuts and live browser preview.
+
+==============================================================================
+CONTENTS                                              *markdown-writer-contents*
+
+    1. Introduction ...................... |markdown-writer-introduction|
+    2. Installation ...................... |markdown-writer-installation|
+    3. Configuration ..................... |markdown-writer-configuration|
+    4. Commands .......................... |markdown-writer-commands|
+    5. Keymaps ........................... |markdown-writer-keymaps|
+    6. Preview ........................... |markdown-writer-preview|
+    7. Functions ......................... |markdown-writer-functions|
+    8. License ........................... |markdown-writer-license|
+
+==============================================================================
+1. INTRODUCTION                                   *markdown-writer-introduction*
+
+markdown-writer.nvim is a feature-rich plugin designed specifically for
+writing GitHub-flavored markdown in Neovim. It provides:
+
+• Comprehensive keyboard shortcuts for all GitHub markdown syntax
+• Live browser preview with GitHub styling
+• Support for GitHub-specific features (alerts, task lists, tables, etc.)
+• Smart list continuation and auto-indentation
+• Customizable configuration and keymaps
+
+==============================================================================
+2. INSTALLATION                                   *markdown-writer-installation*
+
+Using vim-plug: >
+    Plug 'your-username/markdown-writer.nvim'
+
+Using packer.nvim: >
+    use 'your-username/markdown-writer.nvim'
+
+Using lazy.nvim: >
+    {
+        'your-username/markdown-writer.nvim',
+        ft = 'markdown',
+        config = function()
+            require('markdown-writer').setup()
+        end
+    }
+
+==============================================================================
+3. CONFIGURATION                                 *markdown-writer-configuration*
+
+Default configuration: >
+    require('markdown-writer').setup({
+        -- Keymap settings
+        setup_keymaps = true,
+        keymap_prefix = '<leader>m',
+        
+        -- Preview settings
+        preview = {
+            port = 8080,
+            browser = 'default',
+            auto_start = false,
+            auto_close = true,
+            sync_scroll = true,
+            theme = 'github',
+            math = true,
+            mermaid = true,
+            refresh_slow = 256,
+            refresh_fast = 50,
+        },
+        
+        -- Formatting settings
+        formatting = {
+            list_marker = '-',
+            emphasis_marker = '*',
+            strong_marker = '**',
+            code_block_style = 'fenced',
+            table_alignment = 'left',
+        },
+        
+        -- GitHub specific features
+        github_features = {
+            alerts = true,
+            task_lists = true,
+            tables = true,
+            strikethrough = true,
+            autolinks = true,
+            footnotes = true,
+            mentions = true,
+            issue_references = true,
+        },
+        
+        -- File handling
+        filetypes = { 'markdown', 'md' },
+    })
+
+Configuration options:
+
+*g:markdown_writer_setup_keymaps*
+    Whether to automatically setup default keymaps. Default: true
+
+*g:markdown_writer_keymap_prefix*  
+    Prefix for all plugin keymaps. Default: '<leader>m'
+
+*g:markdown_writer_preview*
+    Table of preview-related settings:
+    • port: Port for preview server (default: 8080)
+    • browser: Browser to use ('default', 'chrome', 'firefox', 'safari')
+    • theme: Theme for preview ('github', 'github-dark')
+    • math: Enable KaTeX math rendering (default: true)
+    • mermaid: Enable Mermaid diagrams (default: true)
+
+==============================================================================
+4. COMMANDS                                           *markdown-writer-commands*
+
+*:MarkdownPreview*
+    Start the live preview server and open in browser
+
+*:MarkdownPreviewStop*
+    Stop the preview server
+
+*:MarkdownPreviewToggle*
+    Toggle the preview server on/off
+
+==============================================================================
+5. KEYMAPS                                             *markdown-writer-keymaps*
+
+Default keymaps (with <leader>m prefix):
+
+TEXT STYLING ~
+    {prefix}b     Bold text (normal/visual)
+    {prefix}i     Italic text (normal/visual) 
+    {prefix}s     Strikethrough text (normal/visual)
+    {prefix}c     Inline code (normal/visual)
+    {prefix}C     Code block (normal)
+    {prefix}u     Underline with <ins> tag (normal/visual)
+    {prefix}sub   Subscript with <sub> tag (normal/visual)
+    {prefix}sup   Superscript with <sup> tag (normal/visual)
+
+HEADINGS ~
+    {prefix}1     Heading 1
+    {prefix}2     Heading 2
+    {prefix}3     Heading 3
+    {prefix}4     Heading 4
+    {prefix}5     Heading 5
+    {prefix}6     Heading 6
+
+LISTS ~
+    {prefix}l     Toggle unordered list
+    {prefix}L     Toggle ordered list
+    {prefix}t     Toggle task list item [ ]
+    {prefix}T     Mark task as done [x]
+
+LINKS AND MEDIA ~
+    {prefix}k     Insert/edit link (normal/visual)
+    {prefix}I     Insert image
+
+QUOTES AND BLOCKS ~
+    {prefix}q     Toggle quote (normal/visual)
+    {prefix}r     Insert horizontal rule
+
+TABLES ~
+    {prefix}tb    Insert table
+
+GITHUB ALERTS ~
+    {prefix}an    Insert note alert
+    {prefix}at    Insert tip alert
+    {prefix}ai    Insert important alert
+    {prefix}aw    Insert warning alert
+    {prefix}ac    Insert caution alert
+
+OTHER ~
+    {prefix}fn    Insert footnote reference
+    {prefix}<CR>  Insert line break (two spaces + newline)
+    {prefix}p     Toggle preview
+
+BUFFER-SPECIFIC KEYMAPS ~
+When editing markdown files, these additional keymaps are available:
+
+    <Tab>         Increase list indent (in lists)
+    <S-Tab>       Decrease list indent (in lists)
+    <CR>          Smart list continuation (in insert mode)
+
+==============================================================================
+6. PREVIEW                                             *markdown-writer-preview*
+
+The preview feature provides a live browser preview of your markdown content
+with GitHub styling. Features include:
+
+• Authentic GitHub CSS styling
+• Support for GitHub-specific features (alerts, task lists, etc.)
+• Math rendering with KaTeX
+• Mermaid diagram support
+• Auto-refresh on file changes
+• Dark/light theme support
+
+To start preview: >
+    :MarkdownPreview
+    " or
+    <leader>mp
+
+The preview server runs on localhost and automatically opens your default
+browser. The preview updates automatically as you edit the file.
+
+==============================================================================
+7. FUNCTIONS                                         *markdown-writer-functions*
+
+The plugin exposes several Lua functions that can be called directly:
+
+Text Formatting Functions ~
+    require('markdown-writer.formatting').bold()
+    require('markdown-writer.formatting').italic()
+    require('markdown-writer.formatting').strikethrough()
+    require('markdown-writer.formatting').inline_code()
+    require('markdown-writer.formatting').code_block()
+
+Link Functions ~
+    require('markdown-writer.formatting').link()
+    require('markdown-writer.formatting').image()
+
+List Functions ~
+    require('markdown-writer.formatting').unordered_list()
+    require('markdown-writer.formatting').ordered_list()
+    require('markdown-writer.formatting').todo()
+    require('markdown-writer.formatting').todo_done()
+
+Heading Functions ~
+    require('markdown-writer.formatting').heading(level)
+    " level: 1-6
+
+Quote Functions ~
+    require('markdown-writer.formatting').quote()
+
+Table Functions ~
+    require('markdown-writer.formatting').table()
+
+Alert Functions ~
+    require('markdown-writer.formatting').alert('NOTE')
+    require('markdown-writer.formatting').alert('TIP')
+    require('markdown-writer.formatting').alert('IMPORTANT')
+    require('markdown-writer.formatting').alert('WARNING')
+    require('markdown-writer.formatting').alert('CAUTION')
+
+Preview Functions ~
+    require('markdown-writer.preview').start()
+    require('markdown-writer.preview').stop()
+    require('markdown-writer.preview').toggle()
+    require('markdown-writer.preview').is_running()
+
+==============================================================================
+8. LICENSE                                             *markdown-writer-license*
+
+MIT License
+
+Copyright (c) 2024 Your Name
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+vim:tw=78:ts=8:ft=help:norl:
