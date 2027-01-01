@@ -123,19 +123,21 @@ function M.setup_buffer(buf)
   
   -- Enter key behavior for lists
   vim.keymap.set('i', '<CR>', function()
-    local line, line_num = require('markdown-writer.utils').get_current_line()
-    local indent = require('markdown-writer.utils').get_line_indent(line_num)
+    local line = require('markdown-writer.utils').get_current_line()
+    -- With autoindent, <CR> already repeats the indent
+    local indent = vim.bo.autoindent and '' or line:match('^%s*')
+    -- Text can't be changed inside an expr mapping, so clear the line from the returned keys
+    local clear_line = "<Cmd>call setline('.', '')<CR>"
     
     -- Handle unordered lists
     local list_match = line:match('^(%s*[%-*+])%s')
     if list_match then
       if line:match('^%s*[%-*+]%s*$') then
         -- Empty list item, remove it and exit list
-        require('markdown-writer.utils').set_current_line('')
-        return '<CR>'
+        return clear_line .. '<CR>'
       else
         -- Continue list
-        return '<CR>' .. list_match .. ' '
+        return '<CR>' .. indent .. vim.trim(list_match) .. ' '
       end
     end
     
@@ -145,8 +147,7 @@ function M.setup_buffer(buf)
       local indent_part, num = ordered_match, line:match('^%s*(%d+)%.')
       if line:match('^%s*%d+%.%s*$') then
         -- Empty numbered item, remove it and exit list
-        require('markdown-writer.utils').set_current_line('')
-        return '<CR>'
+        return clear_line .. '<CR>'
       else
         -- Continue numbered list
         return '<CR>' .. indent .. (tonumber(num) + 1) .. '. '
@@ -158,8 +159,7 @@ function M.setup_buffer(buf)
     if task_match then
       if line:match('^%s*-%s%[[ x]%]%s*$') then
         -- Empty task item, remove it and exit list
-        require('markdown-writer.utils').set_current_line('')
-        return '<CR>'
+        return clear_line .. '<CR>'
       else
         -- Continue task list
         return '<CR>' .. indent .. '- [ ] '

@@ -29,10 +29,11 @@ function M.setup_buffer()
   
   -- Set buffer-local options for better markdown editing
   vim.bo[buf].textwidth = 0
-  vim.bo[buf].wrap = true
-  vim.bo[buf].linebreak = true
-  vim.wo.conceallevel = 2
-  vim.wo.concealcursor = 'niv'
+  -- Window-local options: set locally so they don't leak into other buffers
+  vim.opt_local.wrap = true
+  vim.opt_local.linebreak = true
+  vim.opt_local.conceallevel = 2
+  vim.opt_local.concealcursor = 'niv'
   
   -- Setup buffer-local keymaps if enabled
   if config.get().setup_keymaps then
