@@ -81,6 +81,9 @@ function M.setup()
     require('markdown-writer.formatting').footnote()
   end, { desc = 'Insert footnote reference' })
   
+  -- Rendering
+  vim.keymap.set('n', prefix .. 'p', '<Plug>MarkdownRenderToggle', { desc = 'Toggle rendering' })
+  
   -- Line breaks
   vim.keymap.set('n', prefix .. '<CR>', function()
     require('markdown-writer.formatting').line_break()
@@ -223,6 +226,7 @@ function M.get_keymaps()
     
     -- Other
     { prefix .. 'fn', 'Insert footnote reference', {'n'} },
+    { prefix .. 'p', 'Toggle rendering', {'n'} },
     { prefix .. '<CR>', 'Insert line break', {'n'} },
   }
 end

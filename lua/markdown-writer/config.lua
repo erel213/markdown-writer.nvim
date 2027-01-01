@@ -26,6 +26,29 @@ local default_config = {
     issue_references = true,
   },
   
+  -- Draw elements in place of their markdown, except on the cursor line.
+  -- The default icons need a Nerd Font.
+  render = {
+    enabled = true,
+    icons = {
+      headings = { '\u{f0ca1} ', '\u{f0ca3} ', '\u{f0ca5} ', '\u{f0ca7} ', '\u{f0ca9} ', '\u{f0cab} ' },
+      bullets = { '●', '○', '◆', '◇' }, -- by nesting level, one character each
+      unchecked = '\u{f0131}',
+      checked = '\u{f0c52}',
+      quote = '▎', -- one character
+      rule = '─',
+      link = '\u{f0339} ',
+      image = '\u{f0976} ',
+      alerts = {
+        note = '\u{f02fd} ',
+        tip = '\u{f0336} ',
+        important = '\u{f017e} ',
+        warning = '\u{f002a} ',
+        caution = '\u{f0ce6} ',
+      },
+    },
+  },
+  
   -- File handling
   filetypes = { 'markdown', 'md' },
 }

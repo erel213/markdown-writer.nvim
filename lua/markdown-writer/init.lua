@@ -14,6 +14,9 @@ function M.setup(opts)
     keymaps.setup()
   end
   
+  -- Setup rendering; this also keeps the highlight groups defined for :MarkdownRenderToggle
+  require('markdown-writer.render').setup()
+  
   -- Setup filetype detection and commands for markdown files
   vim.api.nvim_create_autocmd('FileType', {
     pattern = 'markdown',
@@ -34,6 +37,11 @@ function M.setup_buffer()
   vim.opt_local.linebreak = true
   vim.opt_local.conceallevel = 2
   vim.opt_local.concealcursor = 'niv'
+  
+  local render = require('markdown-writer.render')
+  if config.get().render.enabled and render.supports(buf) then
+    render.setup_buffer(buf)
+  end
   
   -- Setup buffer-local keymaps if enabled
   if config.get().setup_keymaps then

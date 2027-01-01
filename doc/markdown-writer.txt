@@ -23,6 +23,7 @@ writing GitHub-flavored markdown in Neovim. It provides:
 
 • Comprehensive keyboard shortcuts for all GitHub markdown syntax
 • Support for GitHub-specific features (alerts, task lists, tables, etc.)
+• Rendering of headings, lists, quotes, code blocks, tables and links in place
 • Smart list continuation and auto-indentation
 • Customizable configuration and keymaps
 • Zero external dependencies
@@ -73,6 +74,16 @@ Default configuration: >
             footnotes = true,
             mentions = true,
             issue_references = true,
+        },
+        
+        -- Rendering; the default icons need a Nerd Font
+        render = {
+            enabled = true,
+            icons = {
+                bullets = { '●', '○', '◆', '◇' },
+                -- also: headings, unchecked, checked, quote, rule, link,
+                -- image, alerts
+            },
         },
         
         -- File handling
@@ -134,6 +145,10 @@ GITHUB ALERTS ~
     {prefix}ai    Insert important alert
     {prefix}aw    Insert warning alert
     {prefix}ac    Insert caution alert
+
+RENDERING ~
+    {prefix}p     Toggle rendering (also :MarkdownRenderToggle). The cursor
+                  line is always shown raw. Needs Neovim 0.10.
 
 OTHER ~
     {prefix}fn    Insert footnote reference

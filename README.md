@@ -1,6 +1,6 @@
 # markdown-writer.nvim
 
-A comprehensive Neovim plugin for writing GitHub-flavored markdown with keyboard shortcuts and live browser preview.
+A comprehensive Neovim plugin for writing GitHub-flavored markdown with keyboard shortcuts and rendering inside the editor.
 
 ## Features
 
@@ -14,13 +14,10 @@ A comprehensive Neovim plugin for writing GitHub-flavored markdown with keyboard
 - **GitHub Alerts**: Note, tip, important, warning, and caution alerts
 - **HTML Tags**: Subscript, superscript, and underline support
 
-### 🚀 Live Preview
-- **Browser Integration**: Live preview in your default browser
-- **GitHub Styling**: Authentic GitHub CSS for accurate rendering  
-- **Auto-Refresh**: Updates automatically as you type
-- **Math Support**: KaTeX integration for mathematical expressions
-- **Diagrams**: Mermaid diagram rendering
-- **Theme Support**: Light and dark GitHub themes
+### 🎨 Rendering in the Editor
+- **Elements drawn in place**: Headings, bullets, checkboxes, quotes, alerts, code blocks, rules, tables and links
+- **Cursor line stays raw**: Edit the markdown where the cursor is; everything else is rendered
+- **Text is never changed**: Everything is drawn with extmarks
 
 ### ⌨️ Smart Keyboard Shortcuts
 - **Customizable Keybindings**: Default `<leader>m` prefix, fully customizable
@@ -30,7 +27,7 @@ A comprehensive Neovim plugin for writing GitHub-flavored markdown with keyboard
 
 ### 🔧 Highly Configurable
 - **Zero Dependencies**: Pure Lua implementation using Neovim's built-in capabilities
-- **Flexible Configuration**: Customize formatting styles, preview settings, and keybindings
+- **Flexible Configuration**: Customize formatting styles, icons, and keybindings
 - **Per-Feature Control**: Enable/disable GitHub features individually
 - **Performance Optimized**: Lazy loading and minimal startup impact
 
@@ -73,7 +70,7 @@ After installation, open any markdown file and start using the shortcuts:
 - `<leader>m1` - # Heading 1
 - `<leader>ml` - Toggle unordered list
 - `<leader>mt` - Toggle task list item
-- `<leader>mp` - Toggle live preview
+- `<leader>mp` - Toggle rendering
 
 > **Note**: Replace `<leader>m` with your configured prefix. Default leader is usually `\`.
 
@@ -86,15 +83,13 @@ require('markdown-writer').setup({
     setup_keymaps = true,
     keymap_prefix = '<leader>m',
     
-    -- Preview settings
-    preview = {
-        port = 8080,
-        browser = 'default', -- 'default', 'chrome', 'firefox', 'safari'
-        theme = 'github',    -- 'github', 'github-dark'
-        math = true,         -- Enable KaTeX math rendering
-        mermaid = true,      -- Enable Mermaid diagrams
-        auto_start = false,  -- Start preview automatically
-        sync_scroll = true,  -- Synchronized scrolling
+    -- Rendering (the default icons need a Nerd Font)
+    render = {
+        enabled = true,
+        icons = {
+            bullets = { '●', '○', '◆', '◇' }, -- by nesting level
+            -- also: headings, unchecked, checked, quote, rule, link, image, alerts
+        },
     },
     
     -- Formatting preferences
@@ -170,32 +165,19 @@ vim.keymap.set('n', '<C-i>', '<Plug>MarkdownItalic', { desc = 'Italic text' })
 | `<leader>mq` | Toggle blockquote |
 | `<leader>mr` | Horizontal rule |
 | `<leader>mtb` | Insert table |
-| `<leader>mp` | Toggle preview |
+| `<leader>mp` | Toggle rendering |
 
-## Live Preview
+## Rendering
 
-The live preview feature provides a browser-based preview of your markdown with authentic GitHub styling.
+Markdown files are rendered as you edit, except the line under the cursor.
+`<leader>mp` or `:MarkdownRenderToggle` switches the current file between rendered and raw.
 
-### Starting Preview
-```vim
-:MarkdownPreview
-" or
-<leader>mp
-```
-
-### Preview Features
-- **GitHub CSS**: Authentic GitHub styling for accurate representation
-- **Live Updates**: Automatically refreshes as you edit
-- **Math Rendering**: KaTeX support for mathematical expressions
-- **Mermaid Diagrams**: Interactive diagram rendering
-- **Task Lists**: Properly styled checkbox lists
-- **GitHub Alerts**: Styled note, tip, warning alerts
-- **Dark/Light Themes**: Match your preference
-
-### Preview Commands
-- `:MarkdownPreview` - Start preview
-- `:MarkdownPreviewStop` - Stop preview  
-- `:MarkdownPreviewToggle` - Toggle preview on/off
+- Requires Neovim 0.10 or later. The default icons need a [Nerd Font](https://www.nerdfonts.com); replace them under `render.icons`.
+- Files shown in diff mode are not rendered, so both sides stay aligned.
+- A table that is too wide for the window stays raw when `wrap` is on. Neovim wraps by the length of the raw text,
+  hidden URLs included, so long links can also make ordinary text wrap early.
+- Colors come from your colorscheme. Override any `MarkdownWriter*` highlight group, such as `MarkdownWriterH1Bg`,
+  `MarkdownWriterCode` or `MarkdownWriterTableBorder`.
 
 ## GitHub Features
 
@@ -277,7 +259,7 @@ Contributions are welcome! Please feel free to submit issues, feature requests, 
 1. Clone the repository
 2. Link to your Neovim plugin directory
 3. Test with various markdown files
-4. Run tests (if available)
+4. Run the tests: `nvim --headless --clean -l tests/render.lua`
 
 ## License
 
