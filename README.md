@@ -16,6 +16,7 @@ A comprehensive Neovim plugin for writing GitHub-flavored markdown with keyboard
 
 ### 🎨 Rendering in the Editor
 - **Elements drawn in place**: Headings, bullets, checkboxes, quotes, alerts, code blocks, rules, tables and links
+- **Mermaid diagrams**: Flowcharts and sequence diagrams drawn as text, in pure Lua: no browser, no `mermaid-cli`, no network
 - **Cursor line stays raw**: Edit the markdown where the cursor is; everything else is rendered
 - **Text is never changed**: Everything is drawn with extmarks
 
@@ -71,6 +72,7 @@ After installation, open any markdown file and start using the shortcuts:
 - `<leader>ml` - Toggle unordered list
 - `<leader>mt` - Toggle task list item
 - `<leader>mp` - Toggle rendering
+- `<leader>md` - Open the mermaid diagram at the cursor in a tab
 
 > **Note**: Replace `<leader>m` with your configured prefix. Default leader is usually `\`.
 
@@ -86,6 +88,7 @@ require('markdown-writer').setup({
     -- Rendering (the default icons need a Nerd Font)
     render = {
         enabled = true,
+        mermaid = true, -- draw mermaid code blocks as diagrams
         icons = {
             bullets = { '●', '○', '◆', '◇' }, -- by nesting level
             -- also: headings, unchecked, checked, quote, rule, link, image, alerts
@@ -166,6 +169,7 @@ vim.keymap.set('n', '<C-i>', '<Plug>MarkdownItalic', { desc = 'Italic text' })
 | `<leader>mr` | Horizontal rule |
 | `<leader>mtb` | Insert table |
 | `<leader>mp` | Toggle rendering |
+| `<leader>md` | Open the mermaid diagram at the cursor in a tab |
 
 ## Rendering
 
@@ -178,6 +182,21 @@ Markdown files are rendered as you edit, except the line under the cursor.
   hidden URLs included, so long links can also make ordinary text wrap early.
 - Colors come from your colorscheme. Override any `MarkdownWriter*` highlight group, such as `MarkdownWriterH1Bg`,
   `MarkdownWriterCode` or `MarkdownWriterTableBorder`.
+
+### Mermaid diagrams
+
+A `mermaid` code block is replaced by its diagram. Move the cursor into the block to edit it: the source comes back,
+with the diagram below it, redrawn as you type. Neovim 0.10 cannot hide lines, so there the source always shows.
+
+- **Drawn**: `flowchart` / `graph` and `sequenceDiagram`. For other types, and for anything that cannot be drawn
+  correctly, the block stays as code and its label says why.
+- Diagrams fit the window: labels wrap, and a flowchart that is too wide from left to right is drawn from top to bottom.
+  One that still does not fit stays as code; `<leader>md` or `:MarkdownDiagram` opens any diagram at full width in a tab
+  (`q` closes it).
+- In a diagram taller than the window, `<C-d>` can skip the middle, because the cursor cannot stand on drawn lines. Read
+  those with `<leader>md` too.
+- Not drawn: links to a subgraph, a `direction` inside a subgraph, colors and styles, `rect` and `box` backgrounds.
+- Set `render.mermaid = false` to turn it off. Colors: the `MarkdownWriterDiagram*` groups.
 
 ## GitHub Features
 
@@ -259,7 +278,7 @@ Contributions are welcome! Please feel free to submit issues, feature requests, 
 1. Clone the repository
 2. Link to your Neovim plugin directory
 3. Test with various markdown files
-4. Run the tests: `nvim --headless --clean -l tests/render.lua`
+4. Run the tests: `nvim --headless --clean -l tests/render.lua` and `nvim --headless --clean -l tests/mermaid.lua`
 
 ## License
 

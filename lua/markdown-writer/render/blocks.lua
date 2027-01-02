@@ -103,7 +103,55 @@ end
 handlers.block_quote_marker = quote_bars
 handlers.block_continuation = quote_bars
 
-function handlers.fenced_code_block(ctx, node)
+-- A mermaid block as a diagram. With the cursor in it, the source shows with the
+-- diagram below. Returns false and the reason when there is none to draw.
+local function draw_diagram(ctx, node, env, from, to)
+  local _, col = node:range()
+  local source = {}
+  for row = from, to do source[#source + 1] = ctx:line(row):sub(col + 1) end
+  local prefix = require('markdown-writer.render.table').prefix_chunks(ctx, ctx:line(from), col, env.quote)
+  local indent = vim.api.nvim_strwidth(prefix[1])
+  local lines, problem = require('markdown-writer.mermaid').render(source, ctx.width - indent)
+  if not lines then return false, problem end
+
+  local first, last = node:range(), last_row(node)
+  local diagram = { first = first, last = last }
+  table.insert(ctx.diagrams, diagram)
+  local below = {}
+  for i, chunks in ipairs(lines) do
+    below[i] = { prefix }
+    vim.list_extend(below[i], chunks)
+  end
+
+  for row = from, to do
+    ctx:add_diagram(diagram, true, row, 0, { line_hl_group = 'MarkdownWriterCode' })
+  end
+  ctx:add_diagram(diagram, true, to, 0, { virt_lines = below })
+
+  -- Lines can be hidden since Neovim 0.11. What hangs on a hidden line is hidden
+  -- too, so one line of the source stays and carries the diagram.
+  local anchor
+  for row = from, to do
+    if not anchor and vim.api.nvim_strwidth(ctx:line(row)) < ctx.width then anchor = row end
+  end
+  if vim.fn.has('nvim-0.11') == 0 or not anchor then
+    ctx:add_diagram(diagram, false, to, 0, { virt_lines = below })
+    return true
+  end
+  for row = from, to do
+    if row ~= anchor then ctx:add_diagram(diagram, false, row, 0, { conceal_lines = '' }) end
+  end
+  local text = ctx:line(anchor)
+  if #text > col then
+    ctx:add_diagram(diagram, false, anchor, col, { end_col = #text, conceal = '', priority = 200 })
+  end
+  ctx:add_diagram(diagram, false, anchor, math.min(col, #text), {
+    virt_text = lines[1], virt_text_pos = 'overlay', virt_lines = vim.list_slice(below, 2),
+  })
+  return true
+end
+
+function handlers.fenced_code_block(ctx, node, env)
   local first, last = node:range(), last_row(node)
   local language, opening, closing
   for child in node:iter_children() do
@@ -114,6 +162,11 @@ function handlers.fenced_code_block(ctx, node)
     end
   end
   last = closing or last
+  if language == 'mermaid' and ctx.mermaid and closing and closing - first > 1 then
+    local drawn, problem = draw_diagram(ctx, node, env, first + 1, closing - 1)
+    if drawn then return end
+    language = 'mermaid: ' .. problem
+  end
   for row = math.max(first, ctx.top), math.min(last, ctx.bot - 1) do
     ctx:add(row, 0, { line_hl_group = 'MarkdownWriterCode' }, true)
   end

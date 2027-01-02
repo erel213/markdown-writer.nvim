@@ -48,7 +48,7 @@ local function border(widths, left, middle, right)
 end
 
 -- What stands before the table on its line, for the border lines above and below
-local function prefix_chunks(ctx, line, from, quote_hl)
+function M.prefix_chunks(ctx, line, from, quote_hl)
   local text = line:sub(1, from):gsub('[^>]', ' '):gsub('>', ctx.icons.quote)
   return { text, quote_hl or 'MarkdownWriterQuote' }
 end
@@ -160,11 +160,11 @@ function M.draw(ctx, node, quote_hl)
 
   local first, last = rows[1], rows[#rows]
   ctx:add(first.lnum, 0, {
-    virt_lines = { { prefix_chunks(ctx, ctx:line(first.lnum), first.from, quote_hl), { border(widths, '┌', '┬', '┐'), hl } } },
+    virt_lines = { { M.prefix_chunks(ctx, ctx:line(first.lnum), first.from, quote_hl), { border(widths, '┌', '┬', '┐'), hl } } },
     virt_lines_above = true,
   }, true)
   ctx:add(last.lnum, 0, {
-    virt_lines = { { prefix_chunks(ctx, ctx:line(last.lnum), last.from, quote_hl), { border(widths, '└', '┴', '┘'), hl } } },
+    virt_lines = { { M.prefix_chunks(ctx, ctx:line(last.lnum), last.from, quote_hl), { border(widths, '└', '┴', '┘'), hl } } },
   }, true)
 end
 

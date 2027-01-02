@@ -30,6 +30,7 @@ local default_config = {
   -- The default icons need a Nerd Font.
   render = {
     enabled = true,
+    mermaid = true, -- draw mermaid code blocks as diagrams
     icons = {
       headings = { '\u{f0ca1} ', '\u{f0ca3} ', '\u{f0ca5} ', '\u{f0ca7} ', '\u{f0ca9} ', '\u{f0cab} ' },
       bullets = { '●', '○', '◆', '◇' }, -- by nesting level, one character each
