@@ -149,6 +149,8 @@ GITHUB ALERTS ~
 RENDERING ~
     {prefix}p     Toggle rendering (also :MarkdownRenderToggle). The cursor
                   line is always shown raw. Needs Neovim 0.10.
+    {prefix}d     Open the mermaid diagram at the cursor in a tab, at full
+                  width (also :MarkdownDiagram). q closes it.
 
 OTHER ~
     {prefix}fn    Insert footnote reference

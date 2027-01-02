@@ -8,7 +8,7 @@ local ns = vim.api.nvim_create_namespace('markdown-writer-render')
 local MARGIN = 50 -- lines drawn beyond each edge of the window
 local MAX_TABLE_ROWS = 500
 
--- buf -> { enabled, attached, pending, rows = { [row] = items }, marks = { [row] = ids }, cursor, top, bot }
+-- buf -> { enabled, attached, pending, rows = { [row] = items }, marks = { [row] = ids }, diagrams, cursor, top, bot }
 local states = {}
 
 -- Context: collects what to draw ---------------------------------------------
@@ -29,6 +29,12 @@ end
 function Context:add(row, col, opts, keep)
   self.rows[row] = self.rows[row] or {}
   table.insert(self.rows[row], { col = col, opts = opts, keep = keep })
+end
+
+-- Drawn only while the cursor is in the diagram's code block, or only while it is not
+function Context:add_diagram(diagram, inside, row, col, opts)
+  self.rows[row] = self.rows[row] or {}
+  table.insert(self.rows[row], { col = col, opts = opts, diagram = diagram, inside = inside })
 end
 
 function Context:conceal(row, from, to, char, hl, end_row)
@@ -83,7 +89,16 @@ end
 
 local function clear(buf, state)
   vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-  state.rows, state.marks, state.top, state.bot, state.cursor = {}, {}, nil, nil, nil
+  state.rows, state.marks, state.diagrams, state.top, state.bot, state.cursor = {}, {}, {}, nil, nil, nil
+end
+
+local function is_in(diagram, row)
+  return row ~= nil and row >= diagram.first and row <= diagram.last
+end
+
+local function is_shown(item, row, cursor)
+  if item.diagram then return is_in(item.diagram, cursor) == item.inside end
+  return item.keep or row ~= cursor
 end
 
 local function place(buf, state, row)
@@ -92,7 +107,7 @@ local function place(buf, state, row)
   end
   local ids = {}
   for _, item in ipairs(state.rows[row] or {}) do
-    if item.keep or row ~= state.cursor then
+    if is_shown(item, row, state.cursor) then
       -- Fails only when the text changed since; a new draw is then on its way
       local ok, id = pcall(vim.api.nvim_buf_set_extmark, buf, ns, row, item.col, item.opts)
       if ok then ids[#ids + 1] = id end
@@ -152,8 +167,10 @@ local function draw(buf)
     wrap = seen.wrap,
     icons = config.get().render.icons,
     max_table_rows = MAX_TABLE_ROWS,
+    mermaid = config.get().render.mermaid,
     lines = {},
     rows = {},
+    diagrams = {},
     inlines = {},
     hidden = {},
     link_icons = {},
@@ -165,7 +182,7 @@ local function draw(buf)
   inline.draw_icons(ctx)
 
   clear(buf, state)
-  state.rows, state.top, state.bot, state.cursor = ctx.rows, top, bot, cursor_row(buf)
+  state.rows, state.diagrams, state.top, state.bot, state.cursor = ctx.rows, ctx.diagrams, top, bot, cursor_row(buf)
   for row in pairs(ctx.rows) do
     place(buf, state, row)
   end
@@ -190,6 +207,11 @@ local function cursor_moved(buf)
   state.cursor = row
   if old then place(buf, state, old) end
   if row then place(buf, state, row) end
+  for _, diagram in ipairs(state.diagrams) do
+    if is_in(diagram, old) ~= is_in(diagram, row) then
+      for lnum = diagram.first, diagram.last do place(buf, state, lnum) end
+    end
+  end
 end
 
 local function scrolled(buf)
@@ -232,7 +254,7 @@ function M.supports(buf)
 end
 
 function M.setup_buffer(buf)
-  if not states[buf] then states[buf] = { enabled = true, rows = {}, marks = {} } end
+  if not states[buf] then states[buf] = { enabled = true, rows = {}, marks = {}, diagrams = {} } end
   attach(buf, states[buf])
   set_window_options(buf)
   schedule(buf)

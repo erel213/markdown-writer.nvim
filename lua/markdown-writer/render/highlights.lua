@@ -51,6 +51,13 @@ function M.setup()
   set('Important', { link = 'DiagnosticHint' })
   set('Warning', { link = 'DiagnosticWarn' })
   set('Caution', { link = 'DiagnosticError' })
+  set('DiagramBorder', { link = 'Special' })
+  set('DiagramText', { link = 'Normal' })
+  set('DiagramEdge', { link = 'Function' })
+  set('DiagramLabel', { link = 'String' })
+  set('DiagramFrame', { link = 'Comment' })
+  set('DiagramLine', { link = 'Comment' })
+  set('DiagramNote', { link = 'DiagnosticHint' })
 end
 
 return M

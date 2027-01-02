@@ -83,6 +83,7 @@ function M.setup()
   
   -- Rendering
   vim.keymap.set('n', prefix .. 'p', '<Plug>MarkdownRenderToggle', { desc = 'Toggle rendering' })
+  vim.keymap.set('n', prefix .. 'd', '<Plug>MarkdownDiagram', { desc = 'Open mermaid diagram' })
   
   -- Line breaks
   vim.keymap.set('n', prefix .. '<CR>', function()
@@ -227,6 +228,7 @@ function M.get_keymaps()
     -- Other
     { prefix .. 'fn', 'Insert footnote reference', {'n'} },
     { prefix .. 'p', 'Toggle rendering', {'n'} },
+    { prefix .. 'd', 'Open mermaid diagram', {'n'} },
     { prefix .. '<CR>', 'Insert line break', {'n'} },
   }
 end

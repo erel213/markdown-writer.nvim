@@ -16,6 +16,7 @@ lua require('markdown-writer').setup()
 
 " Commands
 command! MarkdownRenderToggle lua require('markdown-writer.render').toggle()
+command! MarkdownDiagram lua require('markdown-writer.mermaid').open()
 
 " Plug mappings for user customization
 nnoremap <silent> <Plug>MarkdownBold :lua require('markdown-writer.formatting').bold()<CR>
@@ -49,6 +50,7 @@ nnoremap <silent> <Plug>MarkdownAlertWarning :lua require('markdown-writer.forma
 nnoremap <silent> <Plug>MarkdownAlertCaution :lua require('markdown-writer.formatting').alert('CAUTION')<CR>
 
 nnoremap <silent> <Plug>MarkdownRenderToggle :MarkdownRenderToggle<CR>
+nnoremap <silent> <Plug>MarkdownDiagram :MarkdownDiagram<CR>
 
 " Restore user's cpoptions
 let &cpo = s:save_cpo
